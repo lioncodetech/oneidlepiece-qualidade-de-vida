@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="UTF-8" />
+  <title>Teste local • Provisões</title>
+  <style>
+    body {
+      background: #162e2b;
+      color: #eee;
+      font: 16px system-ui;
+      margin: 28px;
+    }
+    #widget,
+    .lrow,
+    #modal-caixa {
+      padding: 8px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      margin: 4px;
+    }
+  </style>
+  <h1>Mercador simulado</h1>
+  <p id="server" title="Conectado como Teste.">Sessão de teste local</p>
+  <button data-tb="porto">Porto</button>
+  <div id="submenu" hidden><button data-sm="mercador">Mercador</button></div>
+  <div id="widget">
+    <div class="au-cab"><button id="au-min">▸</button> Automações</div>
+    <div class="au-corpo" id="slots"></div>
+    <div class="au-st">Monitor de teste</div>
+  </div>
+  <select aria-label="Cenário">
+    <option>Normal</option>
+    <option>Sem saldo</option>
+    <option>Sem resposta</option>
+    <option>Preço alterado</option>
+    <option>Consumir ao ocultar</option>
+  </select>
+  <p id="log"></p>
+  <div id="modal" hidden>
+    <div id="modal-caixa">
+      <span class="jan-t">Mercador · Bartolo</span>
+      <div id="catalog"></div>
+      <div class="jan-rod">
+        <span class="wal"><img alt="฿" /><b></b></span><button data-fechar>Fechar</button>
+      </div>
+    </div>
+  </div>
+  <h2>Pedidos simulados</h2>
+  <ol></ol>
+  <script>
+    window.chrome ??= {};
+    window.chrome.storage = {
+      local: {
+        get: async () => JSON.parse(localStorage.getItem('mock') || '{}'),
+        set: async (data) => localStorage.setItem('mock', JSON.stringify(data)),
+      },
+    };
+    const find = (s) => document.querySelector(s);
+    const items = [
+      ['p', 'Banquete do Baratie', 600, 3],
+      ['f', 'Frasco Real', 750, 2],
+      ['r', 'Remédio do Chopper', 600, 0],
+    ];
+    const fmt = (n) => n.toLocaleString('pt-BR');
+    const scenario = () => find('select').selectedIndex;
+    const defaults = items.map((item) => item[3]);
+    function state() {
+      return (
+        (document.hidden ? 'aba oculta' : 'aba visível') +
+        ' · ' +
+        (find('#slots').getClientRects().length && find('.au-slot') ? 'aberto' : 'recolhido')
+      );
+    }
+    let armed = false;
+    find('select').onchange = () => {
+      armed = scenario() === 4;
+      items.forEach((item, i) => {
+        item[3] = armed ? 50 : defaults[i];
+      });
+      if (find('.au-slot')) refresh();
+    };
+    function consumeWhenHidden() {
+      if (!armed || !document.hidden || !find('.au-slot')) return;
+      armed = false;
+      items.forEach((item, i) => {
+        item[3] = defaults[i];
+      });
+      if (find('.au-slot')) refresh();
+      find('#log').textContent = 'Consumo · ' + state();
+    }
+    document.addEventListener('visibilitychange', consumeWhenHidden);
+    setInterval(consumeWhenHidden, 1000);
+    find('#log').textContent = state();
+    function refresh() {
+      find('#slots').innerHTML = items
+        .map(
+          ([chip, name, price, n]) =>
+            `<button class="au-slot" data-chip="${chip}" data-n="${name}">${name} <em>${fmt(n)}</em></button>`,
+        )
+        .join('');
+    }
+    find('#au-min').onclick = (e) => {
+      if (e.target.textContent === '▸') {
+        refresh();
+        e.target.textContent = '▾';
+      } else {
+        find('#slots').replaceChildren();
+        e.target.textContent = '▸';
+      }
+    };
+    find('[data-tb]').onclick = () => (find('#submenu').hidden = false);
+    find('[data-fechar]').onclick = () => (find('#modal').hidden = true);
+    find('[data-sm]').onclick = () => {
+      find('#submenu').hidden = true;
+      find('#modal').hidden = false;
+      find('.wal b').textContent = scenario() === 1 ? '1' : '50.000.000';
+      find('#catalog').replaceChildren();
+      for (const item of items) {
+        const [, name, base, n] = item;
+        const price = base + (scenario() === 3 ? 1 : 0);
+        const row = document.createElement('div');
+        row.className = 'lrow';
+        row.innerHTML = `<div class="f1"><b>${name}</b><div class="dim2">tem ${n}</div></div>
+      <input type="number" min="1" value="1" data-qn="${name}">
+      <div data-ltot="${name}"></div><button data-comprar="${name}">Comprar</button>`;
+        const qty = row.querySelector('input');
+        qty.oninput = () =>
+          (row.querySelector('[data-ltot]').innerHTML =
+            `฿ ${fmt(price * qty.value)}<small>${qty.value > 1 ? fmt(+qty.value) + ' × ' : ''}฿ ${fmt(price)} un.</small>`);
+        qty.oninput();
+        row.querySelector('button').onclick = () => {
+          const line = document.createElement('li');
+          line.textContent =
+            name + ' × ' + qty.value + ' · ฿ ' + fmt(price * qty.value) + ' · ' + state();
+          find('ol').append(line);
+          if (scenario() !== 2) {
+            item[3] += Number(qty.value);
+            setTimeout(() => {
+              if (find('.au-slot')) refresh();
+            }, 400);
+          }
+        };
+        find('#catalog').append(row);
+      }
+    };
+  </script>
+  <script src="/provisoes.js"></script>
+</html>

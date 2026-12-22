@@ -1,0 +1,19 @@
+{
+  "name": "oneidlepiece-qualidade-de-vida",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --experimental-strip-types --test test/one-idle-piece.test.ts",
+    "typecheck": "tsc --noEmit",
+    "simulator": "node test/serve.mjs"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3",
+    "vite": "8.1.5"
+  }
+}

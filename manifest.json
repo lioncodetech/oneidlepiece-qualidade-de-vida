@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Provisões • One Idle Piece",
+  "description": "Reponha curas, frascos e revives em berries pelo Mercador Bartolo, com mínimo e meta por item.",
+  "version": "1.1.0",
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://oneidlepiece.com/jogar*"],
+      "js": ["provisoes.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
