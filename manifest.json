@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Provisões • One Idle Piece",
-  "description": "Reponha curas, frascos e revives em berries pelo Mercador Bartolo, com mínimo e meta por item.",
-  "version": "1.1.0",
+  "description": "Reponha curas, frascos e revives no Mercador e preencha o Altar do Moria com piratas de até 4 estrelas.",
+  "version": "1.2.0",
   "permissions": ["storage"],
   "content_scripts": [
     {

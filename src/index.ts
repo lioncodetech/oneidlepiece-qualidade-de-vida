@@ -1,6 +1,7 @@
 import css from './panel.css?inline';
 import { groups, products, quote, valid, type Rule } from './stock';
 import { busy, monitorWidget, replenish, session, stock, waitForTick } from './merchant';
+import { mountAltar } from './altar-panel';
 
 declare const chrome: {
   storage: {
@@ -25,6 +26,11 @@ root.innerHTML = `
     <button id="fold" aria-expanded="true" aria-label="Recolher painel">−</button>
   </header>
   <div id="body">
+    <nav aria-label="Ferramentas">
+      <button id="supplyTab" aria-pressed="true">Reposição</button>
+      <button id="altarTab" aria-pressed="false">Altar do Moria</button>
+    </nav>
+    <div id="supply">
     <div class="table">
       <div class="grid labels"><span>Item</span><span>Agora</span><span>Mínimo</span><span>Até</span></div>
       <div id="items"></div>
@@ -35,6 +41,8 @@ root.innerHTML = `
       <div id="status" role="status">Marque os itens e ajuste os limites.</div>
       <button id="toggle">Salvar e iniciar</button>
     </footer>
+    </div>
+    <div id="altar" hidden></div>
   </div>
 </section>`;
 root.prepend(style);
@@ -79,6 +87,11 @@ const rows = products.map((product) => {
 });
 
 let run: AbortController | undefined;
+let altarRunning = false;
+function showMode() {
+  section.classList.toggle('active', !!run || altarRunning);
+  mode.textContent = altarRunning ? 'Altar ativo' : run ? 'Ativo' : 'Pausado';
+}
 let ready = false;
 let lastPurchase = '';
 function update() {
@@ -108,8 +121,7 @@ function update() {
 }
 
 function showRunning(active: boolean) {
-  section.classList.toggle('active', active);
-  mode.textContent = active ? 'Ativo' : 'Pausado';
+  showMode();
   toggle.textContent = active ? 'Pausar' : 'Salvar e iniciar';
   update();
 }
@@ -169,7 +181,7 @@ async function start() {
 }
 toggle.onclick = () =>
   run ? stop('Pausado. Ajuste os limites ou inicie novamente.') : void start();
-root.addEventListener('input', () => {
+get('#supply').addEventListener('input', () => {
   report('Os limites serão salvos ao iniciar.');
   update();
 });
@@ -205,6 +217,14 @@ window.addEventListener('pagehide', () => stop('Pausado ao sair do jogo.'));
 
 async function mount() {
   document.body.append(host);
+  mountAltar(
+    root,
+    (active) => {
+      altarRunning = active;
+      showMode();
+    },
+    () => clamp(),
+  );
   try {
     const { rules } = await chrome.storage.local.get('rules');
     for (const row of rows) {

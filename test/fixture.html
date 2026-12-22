@@ -24,7 +24,9 @@
   <h1>Mercador simulado</h1>
   <p id="server" title="Conectado como Teste.">Sessão de teste local</p>
   <button data-tb="porto">Porto</button>
-  <div id="submenu" hidden><button data-sm="mercador">Mercador</button></div>
+  <div id="submenu" hidden>
+    <button data-sm="mercador">Mercador</button><button data-sm="altar">Altar do Moria</button>
+  </div>
   <div id="widget">
     <div class="au-cab"><button id="au-min">▸</button> Automações</div>
     <div class="au-corpo" id="slots"></div>
@@ -144,6 +146,69 @@
         };
         find('#catalog').append(row);
       }
+    };
+  </script>
+  <script>
+    const merchantBox = find('#modal-caixa');
+    const altarBox = document.createElement('div');
+    altarBox.id = 'modal-caixa';
+    const pirates = [...Array(50).fill(60), 250, 1000, 20000, 20, 5, 1, 1].map((points, id) => ({
+      id: String(id),
+      points,
+    }));
+    let remaining = pirates.slice(),
+      current = 36974;
+    const selected = new Set();
+    const simulateAltar = () => {
+      const batch = remaining.filter((p) => selected.has(p.id));
+      const points = batch.reduce((sum, p) => sum + p.points, 0);
+      altarBox.innerHTML = `
+        <span class="jan-t">Altar do Moria</span>
+        <button data-fechar>Fechar</button>
+        <span class="alt-total">${fmt(current)} / 40.000 pontos${points ? ' +' + fmt(points) + ' → ' + fmt(current + points) : ''}</span>
+        <div style="max-width:620px">${remaining.map((p) => `<button class="alt-p ${selected.has(p.id) ? 'on' : ''}" data-altp="${p.id}"><span class="alt-pt">+${fmt(p.points)}</span></button>`).join('')}</div>
+        <input type="number" value="1" data-pag-altar-ir aria-label="Página">
+        <div class="jan-rod"><span class="alt-rod">${batch.length} selecionado(s) · +${fmt(points)} pontos</span>
+          <button data-altar="raros">Selecionar Raros (4★)</button>
+          <button data-altar="limpar">Limpar</button>
+          <button data-altar="sacrificar" ${points ? '' : 'disabled'}>Sacrificar ${batch.length}</button>
+        </div>`;
+    };
+    find('[data-sm="altar"]').onclick = () => {
+      find('#submenu').hidden = true;
+      find('#modal').hidden = false;
+      merchantBox.replaceWith(altarBox);
+      selected.clear();
+      simulateAltar();
+    };
+    altarBox.onclick = (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.hasAttribute('data-fechar')) {
+        altarBox.replaceWith(merchantBox);
+        find('#modal').hidden = true;
+        return;
+      }
+      const { altar, altp } = btn.dataset;
+      if (altp) selected.has(altp) ? selected.delete(altp) : selected.add(altp);
+      if (altar === 'raros')
+        remaining
+          .filter((p) => p.points === 60)
+          .slice(0, 50)
+          .forEach((p) => selected.add(p.id));
+      if (altar === 'limpar') selected.clear();
+      if (altar === 'sacrificar') {
+        const batch = remaining.filter((p) => selected.has(p.id));
+        const points = batch.reduce((sum, p) => sum + p.points, 0);
+        const line = document.createElement('li');
+        line.textContent = 'Lote de ' + batch.length + ' · +' + fmt(points) + ' pontos';
+        find('ol').append(line);
+        if (scenario() === 2) return;
+        current += points;
+        remaining = remaining.filter((p) => !selected.has(p.id));
+        selected.clear();
+      }
+      simulateAltar();
     };
   </script>
   <script src="/provisoes.js"></script>

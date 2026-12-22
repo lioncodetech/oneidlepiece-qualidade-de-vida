@@ -5,6 +5,9 @@
 * {
   box-sizing: border-box;
 }
+[hidden] {
+  display: none !important;
+}
 section {
   position: fixed;
   z-index: 2147483645;
@@ -68,15 +71,80 @@ strong {
 .active #mode {
   color: #97e2ac;
 }
-section:has([hidden]) {
+section:has(#body[hidden]) {
   width: min(224px, 100vw);
 }
-#body:not([hidden]) {
+#body:not([hidden]),
+#supply:not([hidden]) {
   display: flex;
   flex-direction: column;
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
+}
+nav {
+  display: flex;
+  gap: 5px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #58392f;
+}
+nav button {
+  flex: 1;
+  padding: 7px;
+  color: #dec8b6;
+  border-color: transparent;
+  background: #30201d;
+}
+nav [aria-pressed='true'] {
+  border-color: #b98550;
+  color: #ffda98;
+  background: #503328;
+}
+#altar {
+  padding: 12px;
+  overflow: auto;
+}
+#altar p {
+  margin: 10px 0;
+  line-height: 1.5;
+}
+#altar label {
+  line-height: 1.4;
+  margin: 12px 0;
+}
+#altar select {
+  background: #211613;
+  border: 1px solid #93653f;
+  color: #ffe2af;
+  padding: 6px;
+  border-radius: 6px;
+  font: inherit;
+  margin-left: auto;
+}
+#altar progress {
+  accent-color: #f5ba66;
+  width: 100%;
+  margin-top: 6px;
+}
+#altar .danger {
+  color: #ffba97;
+  background: #44241e;
+  padding: 10px;
+  border-radius: 6px;
+}
+#altar button {
+  width: 100%;
+  padding: 9px;
+  background: #f0bb70;
+  color: #2b1a10;
+}
+#altar #halt {
+  background: #7b352a;
+  color: #ffe5cf;
+}
+#altarStatus {
+  margin: 10px 0;
+  color: #ffda98;
 }
 .table {
   overflow: auto;

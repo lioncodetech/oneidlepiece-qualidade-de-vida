@@ -1,10 +1,10 @@
 import { count, products, quote, verifiedTotal, type Product, type Rule } from './stock.ts';
 
-function visible<T extends HTMLElement>(el: T | null): el is T {
+export function visible<T extends HTMLElement>(el: T | null): el is T {
   return !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility === 'visible';
 }
 
-function button(selector: string, root: ParentNode = document) {
+export function button(selector: string, root: ParentNode = document) {
   const elements = root.querySelectorAll<HTMLButtonElement>(selector);
   if (elements.length === 1 && visible(elements[0]) && !elements[0].disabled) return elements[0];
 }
