@@ -131,6 +131,7 @@ export async function fillAltar(
   signal: AbortSignal,
   report: (text: string) => void,
 ) {
+  const wait = (ms: number) => waitForTick(ms, signal, 'game');
   const guard = () => {
     if (
       signal.aborted ||
@@ -166,7 +167,7 @@ export async function fillAltar(
       if (!next || !page) return 'Sem piratas compatíveis com o limite e os pontos restantes.';
       report('Buscando piratas na página ' + (page + 1) + '…');
       next.click();
-      await waitForTick(500, signal);
+      await wait(500);
       if (
         guard().querySelector<HTMLInputElement>('input[data-pag-altar-ir]')?.valueAsNumber !==
           page + 1 ||
@@ -189,7 +190,7 @@ export async function fillAltar(
       const deadline = Date.now() + 2000;
       while (readPreview(guard())?.selected === previous) {
         if (Date.now() >= deadline) throw new Error(discrepancy);
-        await waitForTick(100, signal);
+        await wait(100);
       }
     };
 
@@ -205,21 +206,21 @@ export async function fillAltar(
     }
     if (bulk) {
       bulk.click();
-      await waitForTick(250, signal);
+      await wait(250);
       await waitForSelection(0);
     } else {
       for (const [index, card] of plan.entries()) {
         const live = cards(guard()).find((c) => c.id === card.id && c.points === card.points);
         if (!live || live.selected || live.el.disabled) throw new Error(discrepancy);
         live.el.click();
-        if (index % 5 === 4 || index === plan.length - 1) await waitForTick(100, signal);
+        if (index % 5 === 4 || index === plan.length - 1) await wait(100);
         await waitForSelection(index);
         check(plan.slice(0, index + 1));
       }
     }
     const preview = check(plan);
     report(`Lote de ${plan.length} · +${fmt(preview.points)} pontos. Envio em 2 s.`);
-    await waitForTick(2000, signal);
+    await wait(2000);
     check(plan);
     const submit = control(guard(), 'sacrificar');
     if (!submit || submit.textContent?.trim() !== 'Sacrificar ' + plan.length)
@@ -228,7 +229,7 @@ export async function fillAltar(
     report('Aguardando o altar. Se o jogo pedir confirmação, revise o lote.');
     const deadline = Date.now() + 30000;
     while (true) {
-      await waitForTick(300, signal);
+      await wait(300);
       const live = guard();
       const after = readPreview(live);
       if (after && after.current !== current && after.current !== preview.projected)
@@ -247,7 +248,7 @@ export async function fillAltar(
     current = preview.projected;
     report(`${fmt(used)} sacrificados · ${fmt(current)} pontos.`);
     if (current === altarMax) break;
-    await waitForTick(600, signal);
+    await wait(600);
     if (clean() !== current) throw new Error(discrepancy);
   }
   return `Altar cheio · ${fmt(altarMax)} pontos. ${fmt(used)} sacrificados nesta execução.`;

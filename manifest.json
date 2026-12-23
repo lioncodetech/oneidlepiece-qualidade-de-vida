@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Provisões • One Idle Piece",
   "description": "Reponha curas, frascos e revives no Mercador e preencha o Altar do Moria com piratas de até 4 estrelas.",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "permissions": ["storage"],
   "content_scripts": [
     {

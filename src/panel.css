@@ -74,6 +74,26 @@ strong {
 section:has(#body[hidden]) {
   width: min(224px, 100vw);
 }
+#altarMini {
+  display: none;
+}
+section:has(#body[hidden]):has(#altarMini:not([hidden])) {
+  width: min(264px, 100vw);
+}
+section:has(#body[hidden], #altar[hidden]) #altarMini {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  font-variant-numeric: tabular-nums;
+  color: #ffda98;
+}
+#altarMiniStop {
+  padding: 5px 12px;
+  color: #fff3e0;
+  background: #7b352a;
+}
 #body:not([hidden]),
 #supply:not([hidden]) {
   display: flex;

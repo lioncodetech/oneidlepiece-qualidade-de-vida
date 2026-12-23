@@ -25,6 +25,10 @@ root.innerHTML = `
     <span id="mode">Pausado</span>
     <button id="fold" aria-expanded="true" aria-label="Recolher painel">−</button>
   </header>
+  <div id="altarMini" hidden>
+    <span id="altarMiniPoints"></span>
+    <button id="altarMiniStop" aria-label="Parar sacrifícios">Parar</button>
+  </div>
   <div id="body">
     <nav aria-label="Ferramentas">
       <button id="supplyTab" aria-pressed="true">Reposição</button>

@@ -108,7 +108,7 @@ function readRow(name: string) {
 
 // A hidden tab can have heavily delayed timers. Game updates can wake a check
 // after its deadline, but never start a parallel purchase or shorten the preview.
-export function waitForTick(ms: number, signal: AbortSignal) {
+export function waitForTick(ms: number, signal: AbortSignal, source: 'menus' | 'game' = 'menus') {
   return new Promise<void>((resolve) => {
     if (signal.aborted) return resolve();
     const end = Date.now() + ms;
@@ -128,8 +128,19 @@ export function waitForTick(ms: number, signal: AbortSignal) {
     signal.addEventListener('abort', finish, { once: true });
     document.addEventListener('visibilitychange', wake);
     document.addEventListener('resume', wake);
-    for (const node of document.querySelectorAll('#widget, #modal, #submenu')) {
-      changes.observe(node, { subtree: true, childList: true, characterData: true });
+    // While the altar is static and Automations is folded, only the hunt may
+    // change. Observe from the start of the wait, even if minimized mid-preview.
+    const game = source === 'game' && document.body;
+    const nodes = game ? [game] : document.querySelectorAll('#widget, #modal, #submenu');
+    for (const node of nodes) {
+      changes.observe(node, {
+        subtree: true,
+        childList: true,
+        characterData: true,
+        ...(game
+          ? { attributeFilter: ['class', 'style', 'hidden', 'disabled', 'value', 'title'] }
+          : {}),
+      });
     }
   });
 }

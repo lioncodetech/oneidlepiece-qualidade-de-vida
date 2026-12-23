@@ -1,6 +1,6 @@
 (function() {
 	//#region src/panel.css?inline
-	var panel_default = ":host {\n  all: initial;\n  color-scheme: dark;\n}\n* {\n  box-sizing: border-box;\n}\n[hidden] {\n  display: none !important;\n}\nsection {\n  position: fixed;\n  z-index: 2147483645;\n  top: min(17vh, 155px);\n  right: 14px;\n  width: min(392px, 100vw);\n  max-height: 82vh;\n  display: flex;\n  flex-direction: column;\n  border: 1px solid #93653f;\n  border-radius: 12px;\n  overflow: hidden;\n  color: #fff1d2;\n  background: #221717;\n  box-shadow: 0 10px 32px #0009;\n  font:\n    13px/1.35 'Segoe UI',\n    sans-serif;\n  font-variant-numeric: tabular-nums;\n}\nheader,\nfooter,\n.table {\n  padding: 0 12px;\n}\nheader,\n.summary,\nlabel {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\nheader {\n  background: linear-gradient(#503328, #38201c);\n  border-bottom: 1px solid #775032;\n  min-height: 44px;\n  cursor: grab;\n  user-select: none;\n  touch-action: none;\n}\nheader:active {\n  cursor: grabbing;\n}\nstrong {\n  font-size: 16px;\n  color: #ffdd97;\n}\n.grip {\n  font-size: 17px;\n  color: #c59360;\n}\n#mode {\n  margin-left: auto;\n  font-size: 12px;\n  color: #edc598;\n}\n#mode::before {\n  content: '●';\n  margin-right: 5px;\n}\n.active #mode {\n  color: #97e2ac;\n}\nsection:has(#body[hidden]) {\n  width: min(224px, 100vw);\n}\n#body:not([hidden]),\n#supply:not([hidden]) {\n  display: flex;\n  flex-direction: column;\n  min-height: 0;\n  overflow: auto;\n  overscroll-behavior: contain;\n}\nnav {\n  display: flex;\n  gap: 5px;\n  padding: 8px 12px;\n  border-bottom: 1px solid #58392f;\n}\nnav button {\n  flex: 1;\n  padding: 7px;\n  color: #dec8b6;\n  border-color: transparent;\n  background: #30201d;\n}\nnav [aria-pressed='true'] {\n  border-color: #b98550;\n  color: #ffda98;\n  background: #503328;\n}\n#altar {\n  padding: 12px;\n  overflow: auto;\n}\n#altar p {\n  margin: 10px 0;\n  line-height: 1.5;\n}\n#altar label {\n  line-height: 1.4;\n  margin: 12px 0;\n}\n#altar select {\n  background: #211613;\n  border: 1px solid #93653f;\n  color: #ffe2af;\n  padding: 6px;\n  border-radius: 6px;\n  font: inherit;\n  margin-left: auto;\n}\n#altar progress {\n  accent-color: #f5ba66;\n  width: 100%;\n  margin-top: 6px;\n}\n#altar .danger {\n  color: #ffba97;\n  background: #44241e;\n  padding: 10px;\n  border-radius: 6px;\n}\n#altar button {\n  width: 100%;\n  padding: 9px;\n  background: #f0bb70;\n  color: #2b1a10;\n}\n#altar #halt {\n  background: #7b352a;\n  color: #ffe5cf;\n}\n#altarStatus {\n  margin: 10px 0;\n  color: #ffda98;\n}\n.table {\n  overflow: auto;\n  min-height: 88px;\n  scrollbar-width: thin;\n  scrollbar-color: #83563d #221717;\n}\n.grid {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) 15% 19% 19%;\n  align-items: center;\n  gap: 6px;\n}\n.labels {\n  position: sticky;\n  z-index: 1;\n  top: 0;\n  background: #221717;\n  padding: 9px 0;\n  color: #d9bc9c;\n  font-size: 12px;\n  text-align: right;\n}\n.labels span:first-child {\n  text-align: left;\n}\nh3 {\n  color: #f4bd6f;\n  font-size: 11px;\n  letter-spacing: 1.3px;\n  text-transform: uppercase;\n  border-bottom: 1px solid #58392f;\n  padding: 6px 0;\n  margin: 0 0 3px;\n}\n.item {\n  min-height: 36px;\n  color: #decbba;\n}\n.selected {\n  color: #ffefcd;\n}\nlabel {\n  cursor: pointer;\n  line-height: 1.1;\n  overflow-wrap: anywhere;\n}\ninput,\nbutton {\n  font: inherit;\n  margin: 0;\n}\ninput[type='checkbox'] {\n  accent-color: #ffc063;\n  width: 15px;\n  height: 15px;\n  flex-shrink: 0;\n  cursor: pointer;\n}\ninput[type='number'] {\n  appearance: textfield;\n  min-width: 0;\n  width: 100%;\n  padding: 5px 4px;\n  color: #fff4d8;\n  background: #140e0d;\n  border: 1px solid #98704f;\n  border-radius: 5px;\n  text-align: right;\n}\ninput::-webkit-inner-spin-button,\ninput::-webkit-outer-spin-button {\n  appearance: none;\n}\ninput:disabled {\n  opacity: 0.65;\n}\n.selected input:disabled {\n  opacity: 1;\n  border-color: #664433;\n}\n:focus-visible {\n  outline: 2px solid #ffca7e;\n  outline-offset: 1px;\n}\n.stock {\n  text-align: right;\n  font-size: 12px;\n  overflow-wrap: anywhere;\n  color: #d4beab;\n}\n.selected .stock {\n  color: #99dfae;\n}\n.low .stock {\n  color: #ffae6a;\n  font-weight: 700;\n}\nfooter {\n  padding-block: 10px 12px;\n  border-top: 1px solid #694431;\n  background: #30201d;\n}\np {\n  margin: 0 0 7px;\n  font-size: 12px;\n  color: #e3c9b0;\n}\n.summary {\n  justify-content: space-between;\n}\n.summary b {\n  color: #ffca76;\n}\n#status {\n  margin: 7px 0 10px;\n  color: #ffddab;\n  font-size: 12px;\n  overflow-wrap: anywhere;\n}\nbutton {\n  border: 1px solid #a4774d;\n  border-radius: 6px;\n  cursor: pointer;\n  font-weight: 700;\n}\nbutton:hover:enabled {\n  filter: brightness(1.13);\n}\nbutton:disabled {\n  cursor: default;\n  opacity: 0.55;\n}\n#fold {\n  width: 27px;\n  height: 26px;\n  background: #301c17;\n  color: #ffdc95;\n  font-size: 16px;\n}\n#toggle {\n  width: 100%;\n  min-height: 34px;\n  background: #efb864;\n  color: #2b1a10;\n}\n.active #toggle {\n  background: #632e23;\n  color: #ffdfbd;\n}\n@media (max-height: 520px) {\n  section {\n    top: 2vh;\n    max-height: 96vh;\n  }\n}\n";
+	var panel_default = ":host {\n  all: initial;\n  color-scheme: dark;\n}\n* {\n  box-sizing: border-box;\n}\n[hidden] {\n  display: none !important;\n}\nsection {\n  position: fixed;\n  z-index: 2147483645;\n  top: min(17vh, 155px);\n  right: 14px;\n  width: min(392px, 100vw);\n  max-height: 82vh;\n  display: flex;\n  flex-direction: column;\n  border: 1px solid #93653f;\n  border-radius: 12px;\n  overflow: hidden;\n  color: #fff1d2;\n  background: #221717;\n  box-shadow: 0 10px 32px #0009;\n  font:\n    13px/1.35 'Segoe UI',\n    sans-serif;\n  font-variant-numeric: tabular-nums;\n}\nheader,\nfooter,\n.table {\n  padding: 0 12px;\n}\nheader,\n.summary,\nlabel {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\nheader {\n  background: linear-gradient(#503328, #38201c);\n  border-bottom: 1px solid #775032;\n  min-height: 44px;\n  cursor: grab;\n  user-select: none;\n  touch-action: none;\n}\nheader:active {\n  cursor: grabbing;\n}\nstrong {\n  font-size: 16px;\n  color: #ffdd97;\n}\n.grip {\n  font-size: 17px;\n  color: #c59360;\n}\n#mode {\n  margin-left: auto;\n  font-size: 12px;\n  color: #edc598;\n}\n#mode::before {\n  content: '●';\n  margin-right: 5px;\n}\n.active #mode {\n  color: #97e2ac;\n}\nsection:has(#body[hidden]) {\n  width: min(224px, 100vw);\n}\n#altarMini {\n  display: none;\n}\nsection:has(#body[hidden]):has(#altarMini:not([hidden])) {\n  width: min(264px, 100vw);\n}\nsection:has(#body[hidden], #altar[hidden]) #altarMini {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 8px;\n  padding: 7px 12px;\n  font-variant-numeric: tabular-nums;\n  color: #ffda98;\n}\n#altarMiniStop {\n  padding: 5px 12px;\n  color: #fff3e0;\n  background: #7b352a;\n}\n#body:not([hidden]),\n#supply:not([hidden]) {\n  display: flex;\n  flex-direction: column;\n  min-height: 0;\n  overflow: auto;\n  overscroll-behavior: contain;\n}\nnav {\n  display: flex;\n  gap: 5px;\n  padding: 8px 12px;\n  border-bottom: 1px solid #58392f;\n}\nnav button {\n  flex: 1;\n  padding: 7px;\n  color: #dec8b6;\n  border-color: transparent;\n  background: #30201d;\n}\nnav [aria-pressed='true'] {\n  border-color: #b98550;\n  color: #ffda98;\n  background: #503328;\n}\n#altar {\n  padding: 12px;\n  overflow: auto;\n}\n#altar p {\n  margin: 10px 0;\n  line-height: 1.5;\n}\n#altar label {\n  line-height: 1.4;\n  margin: 12px 0;\n}\n#altar select {\n  background: #211613;\n  border: 1px solid #93653f;\n  color: #ffe2af;\n  padding: 6px;\n  border-radius: 6px;\n  font: inherit;\n  margin-left: auto;\n}\n#altar progress {\n  accent-color: #f5ba66;\n  width: 100%;\n  margin-top: 6px;\n}\n#altar .danger {\n  color: #ffba97;\n  background: #44241e;\n  padding: 10px;\n  border-radius: 6px;\n}\n#altar button {\n  width: 100%;\n  padding: 9px;\n  background: #f0bb70;\n  color: #2b1a10;\n}\n#altar #halt {\n  background: #7b352a;\n  color: #ffe5cf;\n}\n#altarStatus {\n  margin: 10px 0;\n  color: #ffda98;\n}\n.table {\n  overflow: auto;\n  min-height: 88px;\n  scrollbar-width: thin;\n  scrollbar-color: #83563d #221717;\n}\n.grid {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) 15% 19% 19%;\n  align-items: center;\n  gap: 6px;\n}\n.labels {\n  position: sticky;\n  z-index: 1;\n  top: 0;\n  background: #221717;\n  padding: 9px 0;\n  color: #d9bc9c;\n  font-size: 12px;\n  text-align: right;\n}\n.labels span:first-child {\n  text-align: left;\n}\nh3 {\n  color: #f4bd6f;\n  font-size: 11px;\n  letter-spacing: 1.3px;\n  text-transform: uppercase;\n  border-bottom: 1px solid #58392f;\n  padding: 6px 0;\n  margin: 0 0 3px;\n}\n.item {\n  min-height: 36px;\n  color: #decbba;\n}\n.selected {\n  color: #ffefcd;\n}\nlabel {\n  cursor: pointer;\n  line-height: 1.1;\n  overflow-wrap: anywhere;\n}\ninput,\nbutton {\n  font: inherit;\n  margin: 0;\n}\ninput[type='checkbox'] {\n  accent-color: #ffc063;\n  width: 15px;\n  height: 15px;\n  flex-shrink: 0;\n  cursor: pointer;\n}\ninput[type='number'] {\n  appearance: textfield;\n  min-width: 0;\n  width: 100%;\n  padding: 5px 4px;\n  color: #fff4d8;\n  background: #140e0d;\n  border: 1px solid #98704f;\n  border-radius: 5px;\n  text-align: right;\n}\ninput::-webkit-inner-spin-button,\ninput::-webkit-outer-spin-button {\n  appearance: none;\n}\ninput:disabled {\n  opacity: 0.65;\n}\n.selected input:disabled {\n  opacity: 1;\n  border-color: #664433;\n}\n:focus-visible {\n  outline: 2px solid #ffca7e;\n  outline-offset: 1px;\n}\n.stock {\n  text-align: right;\n  font-size: 12px;\n  overflow-wrap: anywhere;\n  color: #d4beab;\n}\n.selected .stock {\n  color: #99dfae;\n}\n.low .stock {\n  color: #ffae6a;\n  font-weight: 700;\n}\nfooter {\n  padding-block: 10px 12px;\n  border-top: 1px solid #694431;\n  background: #30201d;\n}\np {\n  margin: 0 0 7px;\n  font-size: 12px;\n  color: #e3c9b0;\n}\n.summary {\n  justify-content: space-between;\n}\n.summary b {\n  color: #ffca76;\n}\n#status {\n  margin: 7px 0 10px;\n  color: #ffddab;\n  font-size: 12px;\n  overflow-wrap: anywhere;\n}\nbutton {\n  border: 1px solid #a4774d;\n  border-radius: 6px;\n  cursor: pointer;\n  font-weight: 700;\n}\nbutton:hover:enabled {\n  filter: brightness(1.13);\n}\nbutton:disabled {\n  cursor: default;\n  opacity: 0.55;\n}\n#fold {\n  width: 27px;\n  height: 26px;\n  background: #301c17;\n  color: #ffdc95;\n  font-size: 16px;\n}\n#toggle {\n  width: 100%;\n  min-height: 34px;\n  background: #efb864;\n  color: #2b1a10;\n}\n.active #toggle {\n  background: #632e23;\n  color: #ffdfbd;\n}\n@media (max-height: 520px) {\n  section {\n    top: 2vh;\n    max-height: 96vh;\n  }\n}\n";
 	//#endregion
 	//#region src/stock.ts
 	var groups = [
@@ -138,7 +138,7 @@
 			total
 		};
 	}
-	function waitForTick(ms, signal) {
+	function waitForTick(ms, signal, source = "menus") {
 		return new Promise((resolve) => {
 			if (signal.aborted) return resolve();
 			const end = Date.now() + ms;
@@ -158,10 +158,20 @@
 			signal.addEventListener("abort", finish, { once: true });
 			document.addEventListener("visibilitychange", wake);
 			document.addEventListener("resume", wake);
-			for (const node of document.querySelectorAll("#widget, #modal, #submenu")) changes.observe(node, {
+			const game = source === "game" && document.body;
+			const nodes = game ? [game] : document.querySelectorAll("#widget, #modal, #submenu");
+			for (const node of nodes) changes.observe(node, {
 				subtree: true,
 				childList: true,
-				characterData: true
+				characterData: true,
+				...game ? { attributeFilter: [
+					"class",
+					"style",
+					"hidden",
+					"disabled",
+					"value",
+					"title"
+				] } : {}
 			});
 		});
 	}
@@ -319,6 +329,7 @@
 	var discrepancy = "A prévia mudou. Revise a seleção antes de reiniciar.";
 	var fmt$1 = (n) => n.toLocaleString("pt-BR");
 	async function fillAltar(maxStars, account, signal, report) {
+		const wait = (ms) => waitForTick(ms, signal, "game");
 		const guard = () => {
 			if (signal.aborted || session() !== account || visible(document.querySelector("#rec-ov"))) throw new Error("Execução interrompida. Confira o altar.");
 			const box = altarWindow();
@@ -345,7 +356,7 @@
 				if (!next || !page) return "Sem piratas compatíveis com o limite e os pontos restantes.";
 				report("Buscando piratas na página " + (page + 1) + "…");
 				next.click();
-				await waitForTick(500, signal);
+				await wait(500);
 				if (guard().querySelector("input[data-pag-altar-ir]")?.valueAsNumber !== page + 1 || clean() !== current) throw new Error(discrepancy);
 				continue;
 			}
@@ -361,7 +372,7 @@
 				const deadline = Date.now() + 2e3;
 				while (readPreview(guard())?.selected === previous) {
 					if (Date.now() >= deadline) throw new Error(discrepancy);
-					await waitForTick(100, signal);
+					await wait(100);
 				}
 			};
 			let bulk;
@@ -371,19 +382,19 @@
 			}
 			if (bulk) {
 				bulk.click();
-				await waitForTick(250, signal);
+				await wait(250);
 				await waitForSelection(0);
 			} else for (const [index, card] of plan.entries()) {
 				const live = cards(guard()).find((c) => c.id === card.id && c.points === card.points);
 				if (!live || live.selected || live.el.disabled) throw new Error(discrepancy);
 				live.el.click();
-				if (index % 5 === 4 || index === plan.length - 1) await waitForTick(100, signal);
+				if (index % 5 === 4 || index === plan.length - 1) await wait(100);
 				await waitForSelection(index);
 				check(plan.slice(0, index + 1));
 			}
 			const preview = check(plan);
 			report(`Lote de ${plan.length} · +${fmt$1(preview.points)} pontos. Envio em 2 s.`);
-			await waitForTick(2e3, signal);
+			await wait(2e3);
 			check(plan);
 			const submit = control(guard(), "sacrificar");
 			if (!submit || submit.textContent?.trim() !== "Sacrificar " + plan.length) throw new Error(discrepancy);
@@ -391,7 +402,7 @@
 			report("Aguardando o altar. Se o jogo pedir confirmação, revise o lote.");
 			const deadline = Date.now() + 3e4;
 			while (true) {
-				await waitForTick(300, signal);
+				await wait(300);
 				const live = guard();
 				const after = readPreview(live);
 				if (after && after.current !== current && after.current !== preview.projected) throw new Error(discrepancy);
@@ -403,7 +414,7 @@
 			current = preview.projected;
 			report(`${fmt$1(used)} sacrificados · ${fmt$1(current)} pontos.`);
 			if (current === 4e4) break;
-			await waitForTick(600, signal);
+			await wait(600);
 			if (clean() !== current) throw new Error(discrepancy);
 		}
 		return `Altar cheio · ${fmt$1(altarMax)} pontos. ${fmt$1(used)} sacrificados nesta execução.`;
@@ -426,6 +437,7 @@
       </select>
     </label>
     <p>Até 50 por lote. Para ao encher a barra ou quando não houver mais piratas que caibam. Não resgata bônus.</p>
+    <p>Pode recolher o painel e minimizar a janela. Mantenha o altar aberto no jogo.</p>
     <p class="danger">O sacrifício é permanente. Trave antes os piratas que deseja guardar, inclusive os de 4★.</p>
     <div id="altarStatus" role="status">Abra o altar para conferir a barra e os filtros do jogo.</div>
     <button id="openAltar">Abrir altar pelo Porto</button>
@@ -437,6 +449,9 @@
 		const start = get("fill");
 		const open = get("openAltar");
 		const stop = get("halt");
+		const mini = get("altarMini");
+		const miniPoints = get("altarMiniPoints");
+		const miniStop = get("altarMiniStop");
 		const meter = get("progress");
 		const fmt = (n) => n.toLocaleString("pt-BR");
 		let task;
@@ -444,6 +459,7 @@
 		let approval;
 		const report = (text) => {
 			get("altarStatus").textContent = text;
+			if (task) render();
 		};
 		const reset = () => {
 			accept.checked = false;
@@ -455,6 +471,8 @@
 			if (p) meter.value = p.current;
 			else meter.removeAttribute("value");
 			get("meter").textContent = `${p ? fmt(p.current) : "—"} / ${fmt(altarMax)}`;
+			mini.hidden = !task;
+			miniPoints.textContent = get("meter").textContent + " pontos";
 			const status = !box ? "Aguardando o altar." : !p ? "Barra ou seleção não reconhecida." : p.current === 4e4 ? "Altar cheio." : p.selected && !task ? "Limpe os piratas já selecionados no jogo." : `Faltam ${fmt(altarMax - p.current)} pontos.`;
 			get("remaining").textContent = status;
 			if (approval && (approval.account !== session() || approval.stars !== Number(cap.value) || approval.current !== p?.current || p.selected)) reset();
@@ -512,7 +530,7 @@
 						sent = true;
 						altar.click();
 					}
-					await waitForTick(200, signal);
+					await waitForTick(200, signal, "game");
 				}
 				report(altarWindow() ? "Confira os filtros e deixe o altar aberto até terminar." : "Abra Porto → Altar do Moria no jogo.");
 			} finally {
@@ -534,6 +552,7 @@
 				report("Parado. Confira o último lote e limpe qualquer seleção antes de reiniciar.");
 			};
 			stop.onclick = cancel;
+			miniStop.onclick = cancel;
 			const intervene = (e) => {
 				if (!e.isTrusted || e.target === root.host) return;
 				if (e.target instanceof Element && e.target.closest("#modal-caixa [data-altp],#modal-caixa [data-altar],#modal-caixa [data-altarsel],#modal-caixa [data-fechar],#modal-caixa .pg-barra, #modal-caixa [data-altdir]")) cancel();
@@ -556,13 +575,14 @@
 				if (!controller.signal.aborted) report(error instanceof Error ? error.message : "Confira o altar antes de reiniciar.");
 			} finally {
 				controller.abort();
+				stop.onclick = miniStop.onclick = null;
 				task = void 0;
 				running(false);
 				render();
 			}
 		};
 		setInterval(() => {
-			if (!panel.hidden) render();
+			if (!panel.hidden && !get("body").hidden) render();
 		}, 1e3);
 	}
 	//#endregion
@@ -581,6 +601,10 @@
     <span id="mode">Pausado</span>
     <button id="fold" aria-expanded="true" aria-label="Recolher painel">−</button>
   </header>
+  <div id="altarMini" hidden>
+    <span id="altarMiniPoints"></span>
+    <button id="altarMiniStop" aria-label="Parar sacrifícios">Parar</button>
+  </div>
   <div id="body">
     <nav aria-label="Ferramentas">
       <button id="supplyTab" aria-pressed="true">Reposição</button>

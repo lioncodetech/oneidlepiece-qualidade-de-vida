@@ -11,6 +11,107 @@ import {
 const cards = (...points: number[]) => points.map((points, i) => ({ id: 'pirata-' + i, points }));
 const empty = '0 selecionado(s) · +0 pontos';
 
+test('Altar minimizado conclui dois lotes com painéis recolhidos e temporizadores atrasados', async (t) => {
+  // The game still updates the hunt outside #modal. Neither the widget nor the
+  // extension panel supplies any updates and no timeout fires during this test.
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let now = 0;
+  t.mock.method(Date, 'now', () => now);
+  const account = 'Conectado como Teste';
+  const controller = new AbortController();
+  const visible = { getClientRects: () => [{}] };
+  let current = 39998;
+  let selected = false;
+  const sends: number[] = [];
+  const previewAt: number[] = [];
+  const card = {
+    ...visible,
+    get dataset() {
+      return { altp: String(current) };
+    },
+    classList: { contains: () => selected },
+    querySelector: () => ({ textContent: '+1' }),
+    click: () => {
+      selected = true;
+    },
+  };
+  const submit = {
+    ...visible,
+    textContent: 'Sacrificar 1',
+    click: () => {
+      sends.push(now);
+      current++;
+      selected = false;
+    },
+  };
+  const box = {
+    ...visible,
+    querySelector: (selector: string) => {
+      if (selector === '.jan-t') return { textContent: 'Altar do Moria' };
+      if (selector === '.alt-total')
+        return {
+          textContent: current + ' / 40.000 pontos' + (selected ? ' +1 → ' + (current + 1) : ''),
+        };
+      if (selector === '.jan-rod .alt-rod')
+        return { textContent: selected ? '1 selecionado(s) · +1 pontos' : empty };
+    },
+    querySelectorAll: (selector: string) => {
+      if (selector === 'button.alt-p[data-altp]' && current < 40000) return [card];
+      return selector === '.jan-rod button[data-altar="sacrificar"]' ? [submit] : [];
+    },
+  };
+  const page = Object.assign(new EventTarget(), {
+    hidden: false,
+    body: {},
+    querySelector: (selector: string) =>
+      selector === '#modal #modal-caixa'
+        ? box
+        : selector === '#server'
+          ? { ...visible, title: account }
+          : null,
+    querySelectorAll: () => [box],
+  });
+  const observers = new Set<() => void>();
+  class Observer {
+    wake: () => void;
+    constructor(wake: () => void) {
+      this.wake = wake;
+    }
+    observe(target: unknown) {
+      if (target === page.body) observers.add(this.wake);
+    }
+    disconnect() {
+      observers.delete(this.wake);
+    }
+  }
+  Object.assign(globalThis, {
+    document: page,
+    getComputedStyle: () => ({ visibility: 'visible' }),
+    MutationObserver: Observer,
+  });
+  t.after(() => {
+    controller.abort();
+    for (const key of ['document', 'getComputedStyle', 'MutationObserver'])
+      Reflect.deleteProperty(globalThis, key);
+  });
+  const result = fillAltar(4, account, controller.signal, (message) => {
+    if (message.includes('Envio em')) previewAt.push(now);
+  }).catch((e: Error) => e.message);
+  page.hidden = true;
+  page.dispatchEvent(new Event('visibilitychange'));
+  for (let i = 0; i < 80; i++) {
+    now += 100;
+    for (const wake of [...observers]) wake();
+    await new Promise<void>((resolve) => setImmediate(resolve));
+  }
+  assert.equal(sends.length, 2);
+  assert.equal(previewAt.length, 2);
+  sends.forEach((time, i) => assert.ok(time - previewAt[i] >= 2000));
+  assert.equal(current, 40000);
+  assert.match(await result, /Altar cheio/);
+  assert.equal(observers.size, 0);
+});
+
 for (const stop of [false, true]) {
   test(
     stop

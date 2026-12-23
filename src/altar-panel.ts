@@ -21,6 +21,7 @@ export function mountAltar(
       </select>
     </label>
     <p>Até 50 por lote. Para ao encher a barra ou quando não houver mais piratas que caibam. Não resgata bônus.</p>
+    <p>Pode recolher o painel e minimizar a janela. Mantenha o altar aberto no jogo.</p>
     <p class="danger">O sacrifício é permanente. Trave antes os piratas que deseja guardar, inclusive os de 4★.</p>
     <div id="altarStatus" role="status">Abra o altar para conferir a barra e os filtros do jogo.</div>
     <button id="openAltar">Abrir altar pelo Porto</button>
@@ -32,6 +33,9 @@ export function mountAltar(
   const start = get<HTMLButtonElement>('fill');
   const open = get<HTMLButtonElement>('openAltar');
   const stop = get<HTMLButtonElement>('halt');
+  const mini = get('altarMini');
+  const miniPoints = get('altarMiniPoints');
+  const miniStop = get<HTMLButtonElement>('altarMiniStop');
   const meter = get<HTMLProgressElement>('progress');
   const fmt = (n: number) => n.toLocaleString('pt-BR');
   let task: AbortController | undefined;
@@ -39,6 +43,7 @@ export function mountAltar(
   let approval: { account: string; stars: number; current: number } | undefined;
   const report = (text: string) => {
     get('altarStatus').textContent = text;
+    if (task) render();
   };
   const reset = () => {
     accept.checked = false;
@@ -50,6 +55,8 @@ export function mountAltar(
     if (p) meter.value = p.current;
     else meter.removeAttribute('value');
     get('meter').textContent = `${p ? fmt(p.current) : '—'} / ${fmt(altarMax)}`;
+    mini.hidden = !task;
+    miniPoints.textContent = get('meter').textContent + ' pontos';
     const status = !box
       ? 'Aguardando o altar.'
       : !p
@@ -120,7 +127,7 @@ export function mountAltar(
           sent = true;
           altar.click();
         }
-        await waitForTick(200, signal);
+        await waitForTick(200, signal, 'game');
       }
       report(
         altarWindow()
@@ -146,6 +153,7 @@ export function mountAltar(
       report('Parado. Confira o último lote e limpe qualquer seleção antes de reiniciar.');
     };
     stop.onclick = cancel;
+    miniStop.onclick = cancel;
     const intervene = (e: Event) => {
       if (!e.isTrusted || e.target === root.host) return;
       if (
@@ -173,12 +181,13 @@ export function mountAltar(
         report(error instanceof Error ? error.message : 'Confira o altar antes de reiniciar.');
     } finally {
       controller.abort();
+      stop.onclick = miniStop.onclick = null;
       task = undefined;
       running(false);
       render();
     }
   };
   setInterval(() => {
-    if (!panel.hidden) render();
+    if (!panel.hidden && !get('body').hidden) render();
   }, 1000);
 }

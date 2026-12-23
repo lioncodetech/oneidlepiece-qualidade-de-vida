@@ -201,7 +201,8 @@
         const batch = remaining.filter((p) => selected.has(p.id));
         const points = batch.reduce((sum, p) => sum + p.points, 0);
         const line = document.createElement('li');
-        line.textContent = 'Lote de ' + batch.length + ' · +' + fmt(points) + ' pontos';
+        line.textContent =
+          'Lote de ' + batch.length + ' · +' + fmt(points) + ' pontos · ' + state();
         find('ol').append(line);
         if (scenario() === 2) return;
         current += points;
